@@ -1,11 +1,12 @@
 
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
 
 public class GamePanel extends JPanel {
 
     private Image background;
     private Chicken chicken;
+    private Timer gameTimer;
 
     public GamePanel() {
 
@@ -16,6 +17,15 @@ public class GamePanel extends JPanel {
         ).getImage();
 
         chicken = new Chicken();
+
+        gameTimer = new Timer(16, e -> {
+
+            chicken.move();
+
+            repaint();
+        });
+
+        gameTimer.start();
     }
 
     @Override
