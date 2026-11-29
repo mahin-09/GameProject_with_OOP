@@ -23,10 +23,16 @@ public class GamePanel extends JPanel {
     // Lives system
     private int lives = 3;
     private boolean gameOver = false;
+    private boolean paused = false;
+
+    // Resume and New Game buttons
+    private JButton resumeButton;
+    private JButton newGameButton;
 
     public GamePanel() {
 
         setPreferredSize(new Dimension(900, 600));
+        setLayout(null);
 
         // Load background image
         background = new ImageIcon(
@@ -36,6 +42,78 @@ public class GamePanel extends JPanel {
         // Create chicken and basket
         chicken = new Chicken();
         basket = new Basket();
+
+        // Resume button
+        resumeButton = new JButton("Resume");
+        resumeButton.setBounds(350, 340, 200, 50);
+        resumeButton.setVisible(false);
+        add(resumeButton);
+
+        resumeButton.addActionListener(e -> {
+
+            paused = false;
+
+            resumeButton.setVisible(false);
+
+            gameTimer.start();
+
+            repaint();
+        });
+
+        // New Game button
+        newGameButton = new JButton("New Game");
+        newGameButton.setBounds(350, 360, 200, 50);
+        newGameButton.setVisible(false);
+        add(newGameButton);
+
+        newGameButton.addActionListener(e -> {
+
+            // Reset game values
+            score = 0;
+            lives = 3;
+            eggCounter = 0;
+
+            gameOver = false;
+            paused = false;
+
+            eggs.clear();
+
+            // Reset chicken and basket
+            chicken = new Chicken();
+            basket = new Basket();
+
+            // Hide New Game button
+            newGameButton.setVisible(false);
+
+            // Restart timer
+            gameTimer.start();
+
+            repaint();
+        });
+
+        // ESC key - Pause game
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+                KeyStroke.getKeyStroke("ESCAPE"),
+                "pauseGame"
+        );
+
+        getActionMap().put("pauseGame", new AbstractAction() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                if (!gameOver && !paused) {
+
+                    paused = true;
+
+                    gameTimer.stop();
+
+                    resumeButton.setVisible(true);
+
+                    repaint();
+                }
+            }
+        });
 
         // LEFT arrow key
         getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
@@ -48,7 +126,7 @@ public class GamePanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
 
-                if (!gameOver) {
+                if (!gameOver && !paused) {
 
                     basket.moveLeft();
 
@@ -68,7 +146,7 @@ public class GamePanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
 
-                if (!gameOver) {
+                if (!gameOver && !paused) {
 
                     basket.moveRight(getWidth());
 
@@ -80,7 +158,7 @@ public class GamePanel extends JPanel {
         // Game timer
         gameTimer = new Timer(16, e -> {
 
-            if (gameOver) {
+            if (gameOver || paused) {
                 return;
             }
 
@@ -141,6 +219,10 @@ public class GamePanel extends JPanel {
                         gameOver = true;
 
                         gameTimer.stop();
+
+                        newGameButton.setVisible(true);
+
+                        break;
                     }
                 }
             }
@@ -201,19 +283,27 @@ public class GamePanel extends JPanel {
         g.setFont(new Font("Arial", Font.BOLD, 25));
         g.drawString("Chicken Egg Catcher", 320, 50);
 
-        // Game Over screen
-        if (gameOver) {
+        // Pause screen
+        if (paused && !gameOver) {
 
-            // Dark overlay
             g.setColor(new Color(0, 0, 0, 180));
             g.fillRect(0, 0, getWidth(), getHeight());
 
-            // Game Over text
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 55));
+            g.drawString("PAUSED", 340, 280);
+        }
+
+        // Game Over screen
+        if (gameOver) {
+
+            g.setColor(new Color(0, 0, 0, 180));
+            g.fillRect(0, 0, getWidth(), getHeight());
+
             g.setColor(Color.RED);
             g.setFont(new Font("Arial", Font.BOLD, 60));
             g.drawString("GAME OVER", 250, 280);
 
-            // Final score
             g.setColor(Color.WHITE);
             g.setFont(new Font("Arial", Font.BOLD, 30));
             g.drawString("Final Score: " + score, 330, 340);
