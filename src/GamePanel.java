@@ -1,12 +1,19 @@
 
-import java.awt.*;
 import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.Iterator;
 
 public class GamePanel extends JPanel {
 
     private Image background;
     private Chicken chicken;
+
+    private ArrayList<Egg> eggs = new ArrayList<>();
+
     private Timer gameTimer;
+
+    private int eggCounter = 0;
 
     public GamePanel() {
 
@@ -21,6 +28,32 @@ public class GamePanel extends JPanel {
         gameTimer = new Timer(16, e -> {
 
             chicken.move();
+
+            eggCounter++;
+
+            if (eggCounter >= 90) {
+
+                eggs.add(new Egg(
+                        chicken.getEggX(),
+                        chicken.getEggY()
+                ));
+
+                eggCounter = 0;
+            }
+
+            Iterator<Egg> iterator = eggs.iterator();
+
+            while (iterator.hasNext()) {
+
+                Egg egg = iterator.next();
+
+                egg.move();
+
+                if (egg.getY() > getHeight()) {
+
+                    iterator.remove();
+                }
+            }
 
             repaint();
         });
@@ -42,6 +75,12 @@ public class GamePanel extends JPanel {
 
         // Draw chicken
         chicken.draw(g);
+
+        // Draw all eggs
+        for (Egg egg : eggs) {
+
+            egg.draw(g);
+        }
 
         // Draw title
         g.setColor(Color.BLACK);

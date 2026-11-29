@@ -41,9 +41,22 @@ public class Chicken {
     public void draw(Graphics g) {
 
         if (direction == 1) {
+
             g.drawImage(image, x, y, width, height, null);
+
         } else {
+
             g.drawImage(image, x + width, y, -width, height, null);
         }
+    }
+
+    public int getEggX() {
+
+        return x + (width / 2) - 8;
+    }
+
+    public int getEggY() {
+
+        return y + height;
     }
 }
