@@ -1,13 +1,15 @@
-
-import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.Iterator;
+import javax.swing.*;
 
 public class GamePanel extends JPanel {
 
     private Image background;
+
     private Chicken chicken;
+    private Basket basket;
 
     private ArrayList<Egg> eggs = new ArrayList<>();
 
@@ -15,32 +17,76 @@ public class GamePanel extends JPanel {
 
     private int eggCounter = 0;
 
+    private int score = 0;
+
     public GamePanel() {
 
         setPreferredSize(new Dimension(900, 600));
 
+        // Load background image
         background = new ImageIcon(
                 getClass().getResource("game_BG.jpeg")
         ).getImage();
 
+        // Create chicken and basket
         chicken = new Chicken();
+        basket = new Basket();
 
+        // LEFT arrow key
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+                KeyStroke.getKeyStroke("LEFT"),
+                "moveLeft"
+        );
+
+        getActionMap().put("moveLeft", new AbstractAction() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                basket.moveLeft();
+
+                repaint();
+            }
+        });
+
+        // RIGHT arrow key
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+                KeyStroke.getKeyStroke("RIGHT"),
+                "moveRight"
+        );
+
+        getActionMap().put("moveRight", new AbstractAction() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                basket.moveRight(getWidth());
+
+                repaint();
+            }
+        });
+
+        // Game timer
         gameTimer = new Timer(16, e -> {
 
             chicken.move();
 
+            // Generate eggs
             eggCounter++;
 
             if (eggCounter >= 90) {
 
-                eggs.add(new Egg(
+                Egg newEgg = new Egg(
                         chicken.getEggX(),
                         chicken.getEggY()
-                ));
+                );
+
+                eggs.add(newEgg);
 
                 eggCounter = 0;
             }
 
+            // Move eggs and check collision
             Iterator<Egg> iterator = eggs.iterator();
 
             while (iterator.hasNext()) {
@@ -49,7 +95,25 @@ public class GamePanel extends JPanel {
 
                 egg.move();
 
-                if (egg.getY() > getHeight()) {
+                // Check collision between egg and basket
+                boolean caught =
+                        egg.getX() < basket.getX() + basket.getWidth()
+                        &&
+                        egg.getX() + egg.getWidth() > basket.getX()
+                        &&
+                        egg.getY() + egg.getHeight() >= basket.getY()
+                        &&
+                        egg.getY() <= basket.getY() + basket.getHeight();
+
+                if (caught) {
+
+                    score++;
+
+                    iterator.remove();
+                }
+
+                // Remove missed eggs
+                else if (egg.getY() > getHeight()) {
 
                     iterator.remove();
                 }
@@ -66,8 +130,15 @@ public class GamePanel extends JPanel {
 
         super.paintComponent(g);
 
-        // Draw background picture
-        g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+        // Draw background
+        g.drawImage(
+                background,
+                0,
+                0,
+                getWidth(),
+                getHeight(),
+                this
+        );
 
         // Draw chicken running line
         g.setColor(Color.BLACK);
@@ -76,11 +147,19 @@ public class GamePanel extends JPanel {
         // Draw chicken
         chicken.draw(g);
 
-        // Draw all eggs
+        // Draw falling eggs
         for (Egg egg : eggs) {
 
             egg.draw(g);
         }
+
+        // Draw basket
+        basket.draw(g);
+
+        // Draw score
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.BOLD, 25));
+        g.drawString("Score: " + score, 30, 45);
 
         // Draw title
         g.setColor(Color.BLACK);
