@@ -1,9 +1,11 @@
+
 import javax.swing.*;
 import java.awt.*;
 
 public class GamePanel extends JPanel {
 
     private Image background;
+    private Chicken chicken;
 
     public GamePanel() {
 
@@ -12,6 +14,8 @@ public class GamePanel extends JPanel {
         background = new ImageIcon(
                 getClass().getResource("game_BG.jpeg")
         ).getImage();
+
+        chicken = new Chicken();
     }
 
     @Override
@@ -25,6 +29,9 @@ public class GamePanel extends JPanel {
         // Draw chicken running line
         g.setColor(Color.BLACK);
         g.drawLine(50, 150, 850, 150);
+
+        // Draw chicken
+        chicken.draw(g);
 
         // Draw title
         g.setColor(Color.BLACK);
