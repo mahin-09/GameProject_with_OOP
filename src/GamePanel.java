@@ -1,3 +1,4 @@
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
@@ -18,6 +19,10 @@ public class GamePanel extends JPanel {
     private int eggCounter = 0;
 
     private int score = 0;
+
+    // Lives system
+    private int lives = 3;
+    private boolean gameOver = false;
 
     public GamePanel() {
 
@@ -43,9 +48,12 @@ public class GamePanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
 
-                basket.moveLeft();
+                if (!gameOver) {
 
-                repaint();
+                    basket.moveLeft();
+
+                    repaint();
+                }
             }
         });
 
@@ -60,14 +68,21 @@ public class GamePanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
 
-                basket.moveRight(getWidth());
+                if (!gameOver) {
 
-                repaint();
+                    basket.moveRight(getWidth());
+
+                    repaint();
+                }
             }
         });
 
         // Game timer
         gameTimer = new Timer(16, e -> {
+
+            if (gameOver) {
+                return;
+            }
 
             chicken.move();
 
@@ -115,7 +130,18 @@ public class GamePanel extends JPanel {
                 // Remove missed eggs
                 else if (egg.getY() > getHeight()) {
 
+                    lives--;
+
                     iterator.remove();
+
+                    // Game Over
+                    if (lives <= 0) {
+
+                        lives = 0;
+                        gameOver = true;
+
+                        gameTimer.stop();
+                    }
                 }
             }
 
@@ -161,9 +187,36 @@ public class GamePanel extends JPanel {
         g.setFont(new Font("Arial", Font.BOLD, 25));
         g.drawString("Score: " + score, 30, 45);
 
+        // Draw lives as hearts
+        g.setColor(Color.RED);
+        g.setFont(new Font("Arial", Font.BOLD, 35));
+
+        for (int i = 0; i < lives; i++) {
+
+            g.drawString("\u2665", 740 + (i * 40), 50);
+        }
+
         // Draw title
         g.setColor(Color.BLACK);
         g.setFont(new Font("Arial", Font.BOLD, 25));
         g.drawString("Chicken Egg Catcher", 320, 50);
+
+        // Game Over screen
+        if (gameOver) {
+
+            // Dark overlay
+            g.setColor(new Color(0, 0, 0, 180));
+            g.fillRect(0, 0, getWidth(), getHeight());
+
+            // Game Over text
+            g.setColor(Color.RED);
+            g.setFont(new Font("Arial", Font.BOLD, 60));
+            g.drawString("GAME OVER", 250, 280);
+
+            // Final score
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 30));
+            g.drawString("Final Score: " + score, 330, 340);
+        }
     }
 }
