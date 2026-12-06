@@ -19,6 +19,7 @@ public class GamePanel extends JPanel {
     private int eggCounter = 0;
 
     private int score = 0;
+    
 
     // Lives system
     private int lives = 3;
