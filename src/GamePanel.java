@@ -1,4 +1,3 @@
-
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
@@ -13,7 +12,6 @@ public class GamePanel extends JPanel {
     private Basket basket;
 
     private ArrayList<Egg> eggs = new ArrayList<>();
-
     private Timer gameTimer;
 
     private int eggCounter = 0;
