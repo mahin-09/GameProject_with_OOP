@@ -18,7 +18,6 @@ public class GamePanel extends JPanel {
 
     private int score = 0;
     
-
     // Lives system
     private int lives = 3;
     private boolean gameOver = false;
